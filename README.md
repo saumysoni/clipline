@@ -418,6 +418,7 @@ the uploads and the Instagram scheduler live in that process, so never run two. 
 | `TRUST_PROXY=1` | Sees each visitor's real address behind Caddy (sign-in and sign-up limits) |
 | `YOUTUBE_REDIRECT_URI`, `INSTAGRAM_REDIRECT_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in redirects on the server's address |
 | `JOB_SLOTS`, `WHISPER_THREADS`, `WHISPER_DEVICE`, `WHISPER_COMPUTE_TYPE` | How much runs at once; `JOB_SLOTS × WHISPER_THREADS` ≈ the number of cores |
+| `TRANSCRIBE_PROVIDER`, `GROQ_API_KEY` | Optional: a speech-to-text service (Groq or OpenAI) instead of the speech model on the server; far quicker on a small server. The policy then lists it |
 | `MONTHLY_VLOG_MINUTES`, `MAX_VLOG_MINUTES`, `MAX_UPLOAD_GB` | Limits per creator |
 | `INVITE_ONLY`, `INVITES_FILE` | Private beta: only invited emails can make an account |
 | `SUPPORT_EMAIL`, `OPERATOR_NAME` | Shown on the privacy policy and terms (`/privacy`, `/terms`), which fill them in |

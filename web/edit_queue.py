@@ -9,6 +9,10 @@ Edits to one vlog already went one at a time (store.RETRY_LOCKS); this is across
 has its own queue (web/job_queue.py, at the background priority); redrawing a thumbnail is light and doesn't wait.
 
 SLOTS: EDIT_SLOTS in .env, else half the processor cores (1 on 2 cores, 2 on the e2-standard-4's 4, at most 4).
+
+Encoding is most of a Save (70-85%, measured on the e2-standard-4: decoding and framing a 1080p vlog 2-9 s of a 14-60 s
+Save), so these renders use their own, quicker x264 speed: preset(), X264_PRESET_EDIT (superfast: 1.3-1.45x quicker than
+veryfast at the same CRF, SSIM 0.999 against it; files 1.4-1.8x bigger). Making Shorts from a new vlog keeps X264_PRESET.
 """
 import os
 import threading
@@ -29,6 +33,13 @@ def _slots():
 
 
 SLOTS = _slots()
+PRESETS = ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow")
+
+
+def preset():
+    """x264's speed for a Short made again after an edit (X264_PRESET_EDIT; anything unknown = superfast)."""
+    p = (os.getenv("X264_PRESET_EDIT") or "superfast").strip().lower()
+    return p if p in PRESETS else "superfast"
 _TURNS = threading.BoundedSemaphore(SLOTS)
 _LOCK = threading.Lock()
 WAITING = []  # (job id, idx) in the order they asked: who waits (for tests and /healthz-style checks)

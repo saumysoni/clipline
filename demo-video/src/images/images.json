@@ -1,0 +1,15 @@
+{
+  "_about": "The daily Story images (1080x1920): one feature each and the ask to follow. headline: [text, highlighted words]. theme: src/images/themes.ts. Render: npm run render:images.",
+  "handle": "@pitcrew_app",
+  "reason": "A new creator tool every day",
+  "share": "Know a creator? Send them this.",
+  "days": [
+    {"day": 1, "feature": "shorts", "theme": "cream", "tag": "Shorts from one video", "headline": ["One long video in. A week of Shorts out.", "A week of Shorts"], "line": "Pit Crew cuts, captions and hooks every clip."},
+    {"day": 2, "feature": "hooks", "theme": "yellow", "tag": "Hooks you can trust", "headline": ["AI that won't change your facts.", "your facts"], "line": "Every hook is checked against what you actually said."},
+    {"day": 3, "feature": "captions", "theme": "red", "tag": "Captions", "headline": ["Captions people actually read.", "actually read"], "line": "Word by word, in your style. Fix any word in a click."},
+    {"day": 4, "feature": "aiedit", "theme": "mint", "tag": "AI Edit and Trim", "headline": ["Cut the ums in one click.", "one click"], "line": "AI Edit removes filler words and long pauses."},
+    {"day": 5, "feature": "reframe", "theme": "blueprint", "tag": "Reframe", "headline": ["Wide video. Tall Short. Always in frame.", "Always in frame"], "line": "Follow the speaker, Auto layout or Split."},
+    {"day": 6, "feature": "schedule", "theme": "sunset", "tag": "Publish and schedule", "headline": ["Post every day, without posting every day.", "without"], "line": "Schedule Shorts on YouTube and Instagram, one a day."},
+    {"day": 7, "feature": "analytics", "theme": "checker", "tag": "Analytics", "headline": ["Know which clips actually work.", "actually work"], "line": "First 7 days, YouTube and Instagram side by side."}
+  ]
+}

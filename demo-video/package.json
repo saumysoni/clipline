@@ -1,0 +1,33 @@
+{
+  "name": "pitcrew-demo-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "60-second vertical demo of Pit Crew (Remotion). Lives apart from the app: nothing here is served or deployed.",
+  "scripts": {
+    "sync-css": "node scripts/sync-css.mjs",
+    "studio": "npm run sync-css && remotion studio src/index.ts",
+    "render": "npm run sync-css && remotion render src/index.ts PitCrewDemo out/pitcrew-demo.mp4 --codec=h264 --crf=18",
+    "still": "npm run sync-css && remotion still src/index.ts PitCrewDemo out/still.png",
+    "typecheck": "tsc --noEmit",
+    "voices": "../.venv/bin/python scripts/make-voices.py",
+    "render:story": "bash scripts/render-stories.sh",
+    "render:images": "bash scripts/render-images.sh"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/plus-jakarta-sans": "5.3.0",
+    "@fontsource/unbounded": "5.3.0",
+    "@remotion/cli": "4.0.547",
+    "material-symbols": "0.49.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "postcss": "8.5.33",
+    "postcss-prefix-selector": "2.1.1",
+    "typescript": "5.9.3"
+  }
+}

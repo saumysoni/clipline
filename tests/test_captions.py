@@ -4,12 +4,15 @@ saving with and without a remake; other remakes (hook, cut, Try again) keeping t
 from tests import fakes as F
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pipeline import captions as C
 from settings import JOBS_DIR
+from web import edit_queue
 
 GOLDEN = json.loads((Path(__file__).parent / "captions_golden.json").read_text(encoding="utf-8"))
 
@@ -248,6 +251,24 @@ class Routes(unittest.TestCase):
         self.c.post(f"/api/ai-edit/{self.jid}/{self.s['idx']}/apply", json={"pieces": [[s, s + 6], [s + 9, e]]})
         me = self.short()
         self.assertEqual((me["captions"]["preset"], F.RENDERED[-1]["captions"]["preset"]), ("pop", "pop"))
+
+    def test_saves_render_at_the_edit_speed_and_new_shorts_at_the_usual_one(self):
+        """Encoding is most of a Save, so the editor's remakes use X264_PRESET_EDIT (web/edit_queue.py preset())."""
+        made = [r["preset"] for r in F.RENDERED]
+        self.assertTrue(made and all(p is None for p in made))  # making the Shorts: X264_PRESET, as before
+        self.c.post(self.base, json={"captions": C.preset("pop"), "remake": True})
+        self.short()
+        self.assertEqual(F.RENDERED[-1]["preset"], "superfast")
+        s, e = self.s["start"], self.s["end"]
+        with mock.patch.dict(os.environ, {"X264_PRESET_EDIT": "ultrafast"}):
+            self.c.post(f"/api/ai-edit/{self.jid}/{self.s['idx']}/apply", json={"pieces": [[s, s + 6], [s + 9, e]]})
+            self.short()
+            self.assertEqual(F.RENDERED[-1]["preset"], "ultrafast")
+            self.c.post(f"/api/retry/{self.jid}/{self.s['idx']}", json={})
+            self.short()
+            self.assertEqual(F.RENDERED[-1]["preset"], "ultrafast")
+        with mock.patch.dict(os.environ, {"X264_PRESET_EDIT": "nonsense"}):
+            self.assertEqual(edit_queue.preset(), "superfast")
 
     def test_try_again_keeps_the_look_not_the_words(self):
         caps = {**C.preset("serif"), "edits": {"5": "x"}, "pop": [5], "br": [6]}

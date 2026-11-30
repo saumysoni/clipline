@@ -1,0 +1,11 @@
+/* Video-only adjustments to the app's copied CSS (src/app-css/app.css). */
+
+/* Every frame is drawn on its own, so CSS transitions / animations (which run on the clock) would make frames
+   differ between renders: the scenes animate with Remotion instead. */
+.pc-app *, .pc-app *::before, .pc-app *::after { transition: none !important; animation: none !important; }
+.pc-app { overflow: hidden; }
+/* the app sizes the sidebar to the browser window; here it's the device's screen */
+.pc-app .side { height: 100%; position: relative; top: auto; }
+.pc-app .app { min-height: 0; }
+.pc-app input, .pc-app textarea, .pc-app select { caret-color: transparent; }
+.ms.fill { font-variation-settings: "FILL" 1; }

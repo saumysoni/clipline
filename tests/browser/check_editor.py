@@ -598,7 +598,11 @@ with sync_playwright() as p:
     check(ev("['cpPrev','edState'].map(id=>(f=>{f.classList.add('busy'); const p=getComputedStyle(f).position; f.classList.toggle('busy'); return p})(document.getElementById(id)))")
           == ["static", "static"], "busy never lays a layer over the editor (review.css's .busy is the review cards' own)")
     ev("BLMO.disconnect()")
-    pg.click('.cp-pre[data-p="pop"]'); pg.wait_for_timeout(300)
+    pg.click('.cp-pre[data-p="pop"]'); pg.wait_for_timeout(120)
+    check(ev("(l=>!!l && !l.hidden && !!l.querySelector('canvas') && cpImg.hidden)(document.querySelector('#cpPrev .cp-live'))"),
+          "the change shows at once on the live picture, before the server's exact frame")
+    pg.screenshot(path=os.path.join(os.getenv("PITCREW_SHOTS", "/tmp"), "editor-captions-live.png"))
+    pg.wait_for_timeout(180)
     check(cap()["font"] == "bangers" and cap()["highlight"] == "grow" and state() == "1 change not saved", "Pop: Bangers, the word grows; 1 change")
     pg.wait_for_function("!cpVid.hidden && cpVid.src.startsWith('blob:') && !cpVid.paused", timeout=20000)
     check(True, "a preset that moves differently plays it")

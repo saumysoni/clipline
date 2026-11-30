@@ -693,12 +693,12 @@ def _jpeg(path, size=(1080, 1920), color=(200, 40, 60)):
 RENDERED = []  # what each fast_render was asked to make (AI Edit tests)
 
 
-def fast_render(video_path, meta, moment, words, idx, style, job_dir, cx="find", offset=0.0):
+def fast_render(video_path, meta, moment, words, idx, style, job_dir, cx="find", offset=0.0, preset=None):
     from pipeline.captions import build_ass
     from pipeline.pieces import kept
     from pipeline.render import short_words
     job_dir = Path(job_dir)
-    RENDERED.append({"idx": idx, "pieces": kept(moment), "hook": moment.get("hook", ""), "hook_mode": moment.get("hook_mode"),
+    RENDERED.append({"idx": idx, "preset": preset, "pieces": kept(moment), "hook": moment.get("hook", ""), "hook_mode": moment.get("hook_mode"),
                      "captions": moment.get("captions"), "reframe": moment.get("reframe"), "overlays": moment.get("overlays"),
                      "src": Path(video_path).name, "offset": offset, "cx": cx})
     time.sleep(SLOW.render)  # SLOW.render > 0: editing takes a while (Pause tests)
@@ -911,3 +911,14 @@ def make_shorts(c, seconds=150, count=3, **form):
 def copy_into(job_id, src, name):
     from settings import JOBS_DIR
     shutil.copy(src, JOBS_DIR / job_id / name)
+
+
+# Speech-to-text services (pipeline/transcribe_hosted.py, TRANSCRIBE_PROVIDER): the outside call. Tests never make it;
+# the ones about it patch transcribe_hosted._ask with their own answers (tests/test_transcribe_hosted.py).
+def _no_speech_service(*a, **k):
+    raise RuntimeError("Tests never call a speech-to-text service: patch pipeline.transcribe_hosted._ask")
+
+
+import pipeline.transcribe_hosted as _speech  # noqa: E402
+
+_speech._ask = _no_speech_service

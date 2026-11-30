@@ -38,7 +38,7 @@ let edKey=null, edC=null, edTool="details", edOpened=null, edTimer=null, edBusy=
 const edAE=aiEdit({box:$("edAI"), video:$("edVideo"), onChange:()=>{ edPaintSave(); edRecord(); edTlLay(); edTrimPaint(); edCap.words(); edCapTrackSoon(); },
   onHook:()=>edHook(), onLoad:()=>{ edHistReset(); edTlMount(); edCap.words(); }});
 // Captions are saved by the same Save too: as their own remake, or just before a cut or a new hook remakes the Short.
-const edCap=captionEdit({box:$("edCap"), video:$("edVideo"), ae:edAE, onChange:()=>{ edPaintSave(); edRecord(); edCapTrackSoon(); },
+const edCap=captionEdit({box:$("edCap"), video:$("edVideo"), ae:edAE, src:()=>edTlSrc, off:()=>edTlOff, crop:t=>edRf.cropAt(t), size:()=>edRf.size(), onChange:()=>{ edPaintSave(); edRecord(); edCapTrackSoon(); },
   onLoad:()=>{ edHistReset(); edCapTrackSoon(); }});
 // Reframe too (the same way as the captions: one remake makes both).
 const edRf=reframeEdit({box:$("edRf"), stage:$("edRfStage"), ae:edAE, caps:edCap, src:()=>edTlSrc, off:()=>edTlOff, at:()=>edSrcNow(),
