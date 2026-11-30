@@ -1,0 +1,4 @@
+node_modules/
+out/
+# made by npm run sync-css from ../static/css
+src/app-css/

@@ -3,6 +3,8 @@ Transcription: every word of the vlog with exact timings (faster-whisper).
 
 Runs the same on a laptop or a cloud server: an NVIDIA GPU is used automatically when present.
 Tune with WHISPER_MODEL / WHISPER_DEVICE / WHISPER_BATCH_SIZE / WHISPER_THREADS / WHISPER_LANGUAGE.
+With TRANSCRIBE_PROVIDER=groq / openai the sound goes to that speech-to-text service instead (much quicker on a small
+server; pipeline/transcribe_hosted.py), and this machine's speech model is the fallback.
 
 Pit Crew is English-only for now: WHISPER_LANGUAGE defaults to "en", so the language is never guessed
 (guessing once turned an English vlog into Welsh, and a Hinglish vlog into invented English). Set
@@ -20,6 +22,7 @@ import threading
 import time
 from pathlib import Path
 
+from pipeline import transcribe_hosted
 from pipeline.ffmpeg import ffmpeg_exe
 from pipeline.text import fmt_mmss
 
@@ -180,29 +183,56 @@ def _transcribe(video_path, out_json, progress):
     upto = float(before["upto"])
     done_pct = min(99, upto / max(total, 1) * 100)
 
-    progress(done_pct, f"Loading speech model ({model_name})")
     started = time.time()
-    model = whisper_model(model_name)
     language = (os.getenv("WHISPER_LANGUAGE") or "en").strip().lower()
     language = None if language == "auto" else language
     language = language or before.get("language")
-    if not language and not model_name.endswith(".en"):
-        progress(done_pct, "Working out the language")
-        language = detect_language(model, audio)
-
-    progress(done_pct, f"Transcribed {fmt_mmss(upto)} of {fmt_mmss(total)}" if upto else "Listening to the video")
-    audio = audio[int(upto * SAMPLE_RATE):]  # what's left; its times are moved back by upto (_collect_words)
-    batch = int(os.getenv("WHISPER_BATCH_SIZE", "8") or 0)
     words, engine, info = None, None, None
     state = {"upto": upto, "words": list(before["words"])}
+    save = lambda: _save_partial(out_json, total, state["upto"], state["words"], language)  # noqa: E731
+
+    def tick(pct, msg):  # progress raising (Pause / Stop) is _Halted, never taken for the service failing
+        try:
+            progress(pct, msg)
+        except Exception as e:  # noqa: BLE001
+            raise _Halted(e) from e
+
+    # A speech-to-text service (pipeline/transcribe_hosted.py, TRANSCRIBE_PROVIDER) when one is set up; if it fails,
+    # the speech model here carries on from the last piece it fully heard.
+    hosted = transcribe_hosted.provider()
+    if hosted and total - upto >= 0.5:
+        progress(done_pct, f"Transcribed {fmt_mmss(upto)} of {fmt_mmss(total)}" if upto else "Listening to the video")
+        try:
+            words = transcribe_hosted.transcribe_words(hosted, audio[int(upto * SAMPLE_RATE):], upto, total, language,
+                                                       tick, state, save)
+            engine = f"{hosted}:{transcribe_hosted.model_of(hosted)}"
+        except _Halted as h:
+            save()
+            raise h.why from None
+        except Exception as e:  # noqa: BLE001
+            print(f"{transcribe_hosted.PROVIDERS[hosted]['name']} couldn't transcribe ({e}); "
+                  "using the speech model on this server.")
+            upto, before = state["upto"], {"words": list(state["words"])}
+            done_pct = min(99, upto / max(total, 1) * 100)
+
+    if words is None:
+        progress(done_pct, f"Loading speech model ({model_name})")
+        model = whisper_model(model_name)
+        if not language and not model_name.endswith(".en"):
+            progress(done_pct, "Working out the language")
+            language = detect_language(model, audio)
+        progress(done_pct, f"Transcribed {fmt_mmss(upto)} of {fmt_mmss(total)}" if upto else "Listening to the video")
+    audio = audio[int(upto * SAMPLE_RATE):]  # what's left; its times are moved back by upto (_collect_words)
+    batch = int(os.getenv("WHISPER_BATCH_SIZE", "8") or 0)
 
     def collect(segments):
         state.update(upto=upto, words=list(before["words"]))
-        return _collect_words(segments, total, progress, upto, state, lambda: _save_partial(
-            out_json, total, state["upto"], state["words"], language))
+        return _collect_words(segments, total, progress, upto, state, save)
 
     try:
-        if len(audio) < SAMPLE_RATE // 2:  # nothing left to listen to
+        if words is not None:
+            pass  # (the service heard it all)
+        elif len(audio) < SAMPLE_RATE // 2:  # nothing left to listen to
             words, engine = state["words"], f"faster-whisper:{model_name}"
         if words is None and batch > 0:
             try:

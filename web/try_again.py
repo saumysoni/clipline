@@ -53,7 +53,8 @@ def remake_short(job_id, idx, note, times=None):
             pipeline.prepare_job_fonts(job_dir)
             say(0, "Editing the Short")
             with edit_queue.turn(job_id, idx):  # (web/edit_queue.py: a few at once on the whole server)
-                video, cx = pipeline.render_short(src, meta, m, tr["words"], num, job.get("style", "bold"), job_dir)
+                video, cx = pipeline.render_short(src, meta, m, tr["words"], num, job.get("style", "bold"), job_dir,
+                                                  preset=edit_queue.preset())
                 say(0, "Designing the thumbnail")
                 thumb = pipeline.make_thumbnail(src, meta, m, cx, num, job_dir, tr["words"], job.get("vlog"))
         with LOCK:

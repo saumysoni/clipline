@@ -16,10 +16,11 @@ from flask import Response, abort, request
 
 from settings import ROOT
 
+from pipeline import transcribe_hosted
 from web.retention import keep_draft, keep_original, keep_posted, keep_transcript
 from web.server import app
 
-UPDATED = "November 16, 2026"
+UPDATED = "November 25, 2026"
 LEGAL = ROOT / "static" / "legal"
 TITLES = {"welcome": ("Pit Crew: Shorts and Reels from your videos", "Turn one long video into finished YouTube Shorts "
                       "and Instagram Reels, post them, and see how they do."),
@@ -41,6 +42,10 @@ def _values():
     if os.getenv("OPENAI_API_KEY"):
         ai.append("OpenAI (the OpenAI API)")
     paid = os.getenv("GEMINI_PAID", "").strip().lower() in ("1", "true", "yes")
+    speech = transcribe_hosted.provider()  # a speech-to-text service hears the vlog's sound (TRANSCRIBE_PROVIDER)
+    speech_row = (f'<tr><td>{html.escape(transcribe_hosted.PROVIDERS[speech]["name"])} (speech to text)</td><td>Your '
+                  "video's sound, in pieces, to write down what's said and when (the transcript). Only the sound, never "
+                  "the picture.</td></tr>") if speech else ""
     return {
         "SUPPORT": support or "the email address on the Help link in Pit Crew",
         "SUPPORT_LINK": f'<a href="mailto:{html.escape(support)}">{html.escape(support)}</a>' if support else "the Help link in Pit Crew",
@@ -48,6 +53,7 @@ def _values():
         "SITE": (os.getenv("APP_URL") or "").rstrip("/") or "this website",
         "UPDATED": UPDATED,
         "AI": " and ".join(ai) or "an AI service",
+        "SPEECH_ROW": speech_row,
         "AI_NOTE": ("We use Google's paid Gemini API plan, under which Google doesn't use what we send to improve its products."
                     if paid else
                     "During the beta we use Google's free Gemini API plan, under which Google may use what we send to "
@@ -70,7 +76,7 @@ EXTRAS = {"welcome": ('<link rel="stylesheet" href="/static/legal/home.css">',
 def render(name, extra=None):
     title, desc = TITLES[name]
     vals = {**_values(), **(extra or {})}
-    raw = {"SUPPORT_LINK", "STATUS"}  # already HTML
+    raw = {"SUPPORT_LINK", "STATUS", "SPEECH_ROW"}  # already HTML
     fill = lambda text: re.sub(r"\{\{(\w+)\}\}", lambda m: vals[m.group(1)] if m.group(1) in raw
                                else html.escape(vals.get(m.group(1), m.group(0))), text)
     body = fill((LEGAL / f"{name}.html").read_text(encoding="utf-8"))

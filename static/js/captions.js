@@ -17,6 +17,13 @@
 function captionEdit(o){
   let c=null, info=null, cur=null, gen=0, busy=false, shown=false, word=null, sel=new Set(), pv={key:"", ctl:null, timer:null, motion:false, loops:0, slow:false, seen:new Map()};
   const PLAYS=3;
+  // The live picture (js/trim-strip.js trimView): the vlog's frame, framed like the Short, with these captions drawn
+  // at once by api.overlay; the server's exact frame replaces it a moment after the creator stops changing things.
+  const liveHost=document.createElement("div"); liveHost.className="cp-live"; liveHost.hidden=true;
+  let live=null;
+  const liveView=()=>{ if(!o.src||!o.src()) return null;
+    if(!live) live=trimView({host:liveHost, src:o.src, off:o.off, crop:t=>o.crop(t), size:()=>o.size(), overlay:(g,t,w,h)=>api.overlay(g,t,w,h)});
+    return live; };
   const LINE=["font","size","color","hi","line","upper","bottom"];  // pipeline/captions.py LINE_KEYS
   const copy=x=>JSON.parse(JSON.stringify(x)), same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const changed=()=>o.onChange&&o.onChange();
@@ -131,6 +138,7 @@ function captionEdit(o){
       '<div class="cp-lines" id="cpLines"></div>'+
       '</div>';
     if(pic){ $("cpImg").src=pic; $("cpPrevT").textContent=picT; }  // the last preview stays until the next one is drawn
+    $("cpPrev").prepend(liveHost);
     paintLines();
     const box=o.box;
     $("cpOn").onchange=e=>set({on:e.target.checked});
@@ -256,9 +264,10 @@ function captionEdit(o){
   // a few seconds of video from the start of the line there (a picked line: the first one picked)
   // quiet: the player paused or moved (not a change of the creator's): the picture on show stays at full strength until
   // the new one is ready, so pausing doesn't blink.
-  function preview(wait=120, quiet=false){
+  function preview(wait=700, quiet=false){
     clearTimeout(pv.timer);
     if(!shown || !info || !info.can_apply || !cur.on || !$("cpImg")) return;
+    showLive();
     pv.timer=setTimeout(async()=>{
       const saved=o.ae.saved(); if(!saved) return;
       const motion=pv.motion; pv.motion=false;
@@ -273,7 +282,11 @@ function captionEdit(o){
       const body={captions:cur, at, motion};
       if(o.ae.dirty()) body.pieces=o.ae.pieces();
       const key=JSON.stringify(body), img=$("cpImg"), vid=$("cpVid");
-      if(key===pv.key && (motion?vid.src:img.src)) return;
+      if(key===pv.key && (motion?vid.src:img.src)){  // nothing changed: the exact one on show is still right
+        liveHost.hidden=true; (motion?vid:img).hidden=false;
+        $("cpPrevT").textContent=(dirty()?"Your changes, not saved yet":"As saved")+(motion?"":" · at "+fmt(t));
+        return;
+      }
       if(pv.ctl) pv.ctl.abort();
       const ctl=pv.ctl=new AbortController(), fig=$("cpPrev");
       const had=pv.seen.get(key);
@@ -289,7 +302,7 @@ function captionEdit(o){
         const url=URL.createObjectURL(blob), el=$(motion?"cpVid":"cpImg"), other=$(motion?"cpImg":"cpVid"); if(!el) return;
         if(!motion){ try{ const im=new Image(); im.src=url; await im.decode(); }catch(e){} if(ctl.signal.aborted){ URL.revokeObjectURL(url); return; } }  // ready before it's swapped in
         if(el.src) URL.revokeObjectURL(el.src);
-        el.src=url; pv.key=key; el.hidden=false; other.hidden=true;
+        el.src=url; pv.key=key; el.hidden=false; other.hidden=true; liveHost.hidden=true;
         if(motion){ other.removeAttribute("src"); pv.loops=0; el.playbackRate=pv.slow?0.5:1; el.play().catch(()=>{}); }
         else { vid.pause(); vid.removeAttribute("src"); }
         paintPlay();
@@ -299,7 +312,15 @@ function captionEdit(o){
       finally{ if(pv.ctl===ctl){ pv.ctl=null; const f=$("cpPrev"); if(f) f.classList.remove("busy"); } }
     },wait);
   }
-  ["seeked","pause"].forEach(e=>o.video.addEventListener(e,()=>preview(120,true)));
+  // The live picture at the player's place, drawn at once (nothing asked of the server): shown until the exact frame
+  // for these settings is in. Not while the moving preview plays, and not without the vlog's video (then only the exact one).
+  function showLive(){
+    const v=liveView(), saved=o.ae.saved(), vid=$("cpVid"); if(!v || !saved || (vid && !vid.hidden && !vid.paused)) return;
+    const t=o.video.currentTime||0, w0=t<0.05&&words()[0], at=w0?(w0.s+w0.e)/2:aeToSrc(saved,t);
+    v.show(at,""); liveHost.hidden=false; $("cpImg").hidden=true; if(vid){ vid.pause(); vid.hidden=true; }
+    $("cpPrevT").textContent=(dirty()?"Your changes":"As saved")+" · live, the exact frame follows";
+  }
+  ["seeked","pause"].forEach(e=>o.video.addEventListener(e,()=>preview(250,true)));
   const api={
     // The line being said at t (vlog seconds), drawn on Trim's preview (trimView): quick and close to the finished look.
     // The real thing is burned in by the server on Save. Line animations aren't drawn.

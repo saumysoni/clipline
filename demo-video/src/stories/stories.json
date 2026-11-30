@@ -1,0 +1,42 @@
+{
+  "_about": "Instagram Stories, one feature a day. The voice says every line in order; each scene starts on its first line, and the Story ends endHold seconds after the last word. A line is [text, highlighted word]. scripts/make-voices.py makes the voice and its timings (timings.json) from this file. captions:false = the line is said but not shown (the end card shows it). speedUp: per voice (Cedar talks faster on his own). contact: shown on the end card (DM on Instagram, or email).",
+  "tone": "Warm and friendly with genuine enthusiasm: a creator excitedly telling a friend about a tool they love. Bright, smiling energy and a lively, upbeat delivery with natural ups and downs in pitch. Lift the key words a little. Conversational and real, never shouty, salesy or like a TV advert. Medium-quick pace.",
+  "speedUp": {"coral": 1.12, "cedar": 1.04},
+  "endHold": 2.5,
+  "contact": {"instagram": "@pitcrew_app", "email": ""},
+  "days": [
+    {"day": 1, "title": "Shorts from one video", "voice": "coral", "musicStart": 0, "scenes": [
+        {"scene": "hook", "lines": [["You filmed a forty-minute video.", "forty-minute"], ["Now it needs Shorts.", "Shorts"]]},
+        {"scene": "upload", "lines": [["With Pit Crew, you just drop in the full video.", "full"], ["It listens to every word,", "every"], ["finds the moments worth clipping,", "moments"]]},
+        {"scene": "clips", "lines": [["and cuts them into vertical Shorts and Reels,", "vertical"], ["already captioned,", "captioned"], ["each with a hook and a thumbnail.", "hook"], ["One upload, a whole week of Shorts.", "week"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 2, "title": "Hooks you can trust", "voice": "cedar", "musicStart": 22, "scenes": [
+        {"scene": "hookCheck", "lines": [["Worried that AI will change the facts in your video?", "facts"], ["We've got you.", "got"], ["Every hook Pit Crew writes is checked against what you actually said,", "checked"], ["and anything you never said gets dropped.", "dropped"], ["Only true hooks make it.", "true"]]},
+        {"scene": "clips", "lines": [["Want more ideas?", "ideas"], ["Pit Crew's AI suggests hooks and hashtags for you to pick from,", "suggests"], ["so you choose what goes out.", "choose"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 3, "title": "Captions", "voice": "coral", "musicStart": 44, "scenes": [
+        {"scene": "clips", "lines": [["Lots of people watch Shorts with the sound off,", "sound"], ["so captions matter.", "captions"], ["Pit Crew burns in word-by-word captions that light up as you speak.", "word-by-word"]]},
+        {"scene": "editCaptions", "lines": [["Pick a style, like Bold, Clean or Pop,", "style"], ["change the font, size and colours,", "size"], ["or fix a single word right on the timeline.", "single"], ["You see every change instantly, before you save.", "instantly"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 4, "title": "AI Edit and Trim", "voice": "cedar", "musicStart": 66, "scenes": [
+        {"scene": "editAI", "lines": [["Ums, uhs and long pauses kill a Short.", "kill"], ["In Pit Crew's editor, AI Edit finds them for you.", "finds"], ["One click removes the filler words,", "filler"], ["another tightens every pause,", "pause"], ["and you can cut any word straight from the transcript.", "transcript"], ["Want a different start or end?", "end"], ["Just drag it on the timeline.", "drag"], ["Your Short gets tighter in seconds.", "tighter"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 5, "title": "Reframe", "voice": "coral", "musicStart": 88, "scenes": [
+        {"scene": "hook", "lines": [["Your video is wide.", "wide"], ["Shorts are tall.", "tall"]]},
+        {"scene": "editReframe", "lines": [["Pit Crew's Reframe keeps the right thing in the shot.", "right"], ["Follow the speaker keeps your face in frame as you move,", "Follow"], ["Auto layout picks the framing for every shot,", "Auto"], ["and Split stacks two views, one on top of the other.", "Split"], ["And you can always drag the frame yourself.", "drag"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 6, "title": "Publish and schedule", "voice": "cedar", "musicStart": 110, "scenes": [
+        {"scene": "publish", "lines": [["Finished editing?", "Finished"], ["Pit Crew helps you post.", "post"], ["Upload your full video to YouTube with title ideas,", "title"], ["a description with chapters,", "chapters"], ["tags and a thumbnail,", "thumbnail"], ["all written for you to check.", "check"], ["Then schedule your Shorts on YouTube and Instagram, one a day,", "schedule"], ["so your channel stays busy all week while you film the next one.", "busy"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]},
+    {"day": 7, "title": "Analytics", "voice": "coral", "musicStart": 30, "scenes": [
+        {"scene": "results", "lines": [["Which clips actually work?", "work"], ["Pit Crew compares every clip on its first seven days,", "seven"], ["so new and old clips are judged fairly.", "fairly"], ["You see YouTube and Instagram side by side:", "side"], ["views, likes, shares and new followers,", "likes"], ["and where each clip did better.", "better"], ["Then you make more of what works.", "more"]]},
+        {"scene": "end", "captions": false, "lines": [["That's Pit Crew.", ""], ["Follow us on Instagram, and DM us or email us to try it.", ""]]}
+      ]}
+  ]
+}

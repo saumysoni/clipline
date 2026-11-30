@@ -15,7 +15,7 @@ from pathlib import Path
 import pipeline
 from settings import JOBS_DIR
 
-from web import remake_progress
+from web import edit_queue, remake_progress
 from web.store import JOBS, LOCK, load_job
 
 
@@ -97,7 +97,7 @@ def render(src, moment, words, num, style, job_dir, me):
     try:
         with remake_progress.tracking(job_id, idx, pipeline.short_length(moment)):
             video, cx = pipeline.render_short(src["path"], meta, moment, words, num, style, job_dir, cx=scaled_cx(me, src),
-                                              offset=src["offset"])
+                                              offset=src["offset"], preset=edit_queue.preset())
     finally:
         remake_progress.done(job_id, idx)
     if isinstance(cx, (int, float)) and src["scale"]:

@@ -178,7 +178,8 @@ Format: **feature**: work | routes | page — notes.
   list + one Undo for AI Edit and Trim; saved as the first remake via `shortDetails()` `o.extra`).
 - **Captions**: `pipeline/captions.py` (`clean_captions`, `PRESETS`, `FONTS`, `build_ass`), `caption_preview.py`,
   `caption_fonts/` (OFL) | `web/captions.py` (`/preview`) | `js/captions.js` (`edCapTrack`, `edCapFollow`,
-  `edCapEdit` double-click to type) — gotcha 33. Saved via `shortDetails()` `o.caps`.
+  `edCapEdit` double-click to type) — gotcha 33. Saved via `shortDetails()` `o.caps`. The panel's preview is drawn at once
+  in the browser (`showLive`: `trimView` + `api.overlay`); the server's exact frame follows 0.7 s after the last change.
 - **Reframe**: `pipeline/smart_reframe.py` | `web/reframe.py` (`/follow`, `/auto`, `/track`), `web/reframe_look.py` |
   `js/reframe.js` — gotchas 34, 37(e). Saved with captions (`o.frame`: one remake makes both).
 - **Text & Overlays** (text only; ≤ 6, `MAX`; `moment["overlays"]` in vlog seconds `a`/`b`, `clean_overlays()`; libass
@@ -503,6 +504,13 @@ Format: **feature**: work | routes | page — notes.
        `SLOTS`. Nothing learned yet (or a length unknown) = only the place, never a made-up time. Video lengths are
        probed outside the lock (`_lengths`); the dispatcher repaints every 5 s. Keep the text short: the sidebar card
        cuts it on a laptop.
+    k. **Saves encode at `X264_PRESET_EDIT`** (superfast; `edit_queue.preset()`, passed as `render_short(preset=)` by
+       `clean_clips.render` and Try again; making Shorts keeps `X264_PRESET`). Measured Nov 25 on the server (45 s Short):
+       encoding is 70-85 % of a Save (1080p: decode + frame 2-9 s of 14-60 s); superfast is 1.3-1.45x quicker, SSIM 0.999,
+       files 1.4-1.8x bigger. Two Saves at once took 128 s against 63 s for one (no gain on 2 cores).
+    l. **Transcription can go to a service** (`TRANSCRIBE_PROVIDER=groq|openai`, `pipeline/transcribe_hosted.py`): 5-minute
+       pieces cut at quiet moments, 4 at once, words back on the vlog's clock with the segments' punctuation; Pause keeps
+       what's fully heard; any failure = the speech model here carries on. The privacy policy lists it only while set.
 38. **A video link is fetched by the server, so it's guarded** (`pipeline/source_link.py`): https only, and every name
     must resolve to public addresses only (never this server, the local network or 169.254.169.254, the cloud's
     metadata service), checked on every redirect and on the very address connected to (`_SafeHTTPS`). YouTube and
@@ -601,7 +609,7 @@ throwaway folders). `update.sh` runs the fast suite before every restart.
 ## Known limits
 
 - Transcription on CPU (`small`): ~9 min per 40-min vlog on an M-series Mac before batching (~half now); much slower on
-  the 2-core server (move to a hosted Whisper, e.g. Groq, is an option on hold).
+  the 2-core server. A hosted Whisper (Groq) is built in (gotcha 37l) but off until `TRANSCRIBE_PROVIDER` is set.
 - Low-resolution sources give soft Shorts. New YouTube API projects upload **private** until Google's audit passes.
   Custom Shorts thumbnails only work on channels YouTube enabled.
 - A vlog prepared for YouTube that had Shorts made before uploading can't be uploaded from Pit Crew (opens its Shorts'

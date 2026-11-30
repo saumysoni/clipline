@@ -54,10 +54,11 @@ def short_words(moment, words):
     return timeline(moment, [{**w, "i": k} for k, w in enumerate(words)])
 
 
-def render_short(video_path, meta, moment, words, idx, style, job_dir, cx="find", offset=0.0):
+def render_short(video_path, meta, moment, words, idx, style, job_dir, cx="find", offset=0.0, preset=None):
     """Cut, reframe and caption one Short. Pass `cx` (from an earlier render of the same moment) to
     skip finding the face again, e.g. when only the hook changed. `offset`: the vlog second video_path starts at (a
-    Short's clean clip, pipeline/clean_clip.py; the vlog itself: 0)."""
+    Short's clean clip, pipeline/clean_clip.py; the vlog itself: 0). `preset`: x264's speed for this render (a Save in
+    the editor passes X264_PRESET_EDIT, web/edit_queue.py); none = X264_PRESET."""
     job_dir = Path(job_dir)
     pieces = kept(moment)
     s, e = pieces[0][0], pieces[-1][1]
@@ -72,7 +73,7 @@ def render_short(video_path, meta, moment, words, idx, style, job_dir, cx="find"
     frame, cmds = reframe_filter(meta, cx, moment.get("reframe"), pieces, job_dir)
     frame = with_hud(frame, moment.get("hud"), pieces, meta["width"] / meta["height"])  # a game's minimap (pipeline/game_hud.py); none = as before
     after = f"{frame},subtitles={ass_name}:fontsdir=fonts"
-    enc = ["-c:v", "libx264", "-preset", os.getenv("X264_PRESET", "veryfast"), "-crf", "18",
+    enc = ["-c:v", "libx264", "-preset", preset or os.getenv("X264_PRESET", "veryfast"), "-crf", "18",
            "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_name]
     src = ["-ss", f"{s - offset:.2f}", "-i", str(Path(video_path).resolve()), "-t", f"{e - s:.2f}"]
     if len(pieces) == 1:

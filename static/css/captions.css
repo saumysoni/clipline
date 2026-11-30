@@ -106,3 +106,9 @@
 /* typing a line's words on the Captions row (js/editor.js edCapEdit) */
 .ed-cap-c.typing{max-width:none;background:var(--raised);border-color:var(--primary)}
 .ed-cap-in{height:26px;min-width:60px;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--ink);font:inherit;outline:none}
+
+/* the live picture (js/captions.js showLive): drawn at once while the exact frame is on its way */
+.cp-live{width:min(100%,220px);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--raised);border:1px solid var(--line)}
+.cp-live[hidden]{display:none}
+.cp-live canvas{display:block;width:100%;height:100%}
+.cp-live .tv-time{display:none}
