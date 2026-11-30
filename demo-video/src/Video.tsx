@@ -8,7 +8,9 @@ import "./local.css";
 import { AUDIO, SCENES, SceneId, SFX } from "./script";
 import { Background } from "./components/Background";
 import { Captions, CornerLogo, StepLabel, TopShade } from "./components/Chrome";
-import { HookIntro } from "./scenes/HookIntro";
+import { ProblemScene } from "./scenes/ProblemScene";
+import { BrandColours } from "./components/Thumb";
+import { Kit, THEMES } from "./kit";
 import { UploadScene } from "./scenes/UploadScene";
 import { ClipsScene } from "./scenes/ClipsScene";
 import { HookCheckScene } from "./scenes/HookCheckScene";
@@ -31,15 +33,21 @@ const sceneStart = (id: SceneId) => {
 export type DemoProps = { voiceover: string; music: string }; // file names in public/, "" = none
 
 const BODY: Record<SceneId, React.FC> = {
-  hook: HookIntro,
+  hook: ProblemScene,
   upload: UploadScene,
   clips: ClipsScene,
-  hookCheck: HookCheckScene,
+  hookCheck: () => <HookCheckScene offsetY={140} />, // below the header, as in the Stories
   edit: EditScene,
   publish: PublishScene,
   results: ResultsScene,
   end: EndCard,
 };
+
+// In the brand kit (tests/Pit-Crew-Brand-Kit.pdf), dark theme; the header and captions clear of what Instagram and
+// LinkedIn draw over a vertical video (like the Stories).
+const THEME = THEMES.dark;
+const SAFE_TOP = 270;
+const CAPTIONS_BOTTOM = 400;
 
 // A quick fade at each scene's edges, so cuts are soft.
 const Fade: React.FC<{ children: React.ReactNode; first: boolean; last: boolean }> = ({ children, first, last }) => {
@@ -58,7 +66,9 @@ export const PitCrewDemo: React.FC<DemoProps> = ({ voiceover, music }) => {
   const musicVol = voiceover ? AUDIO.musicUnderVoice : AUDIO.musicVolume;
   const fadeFrames = AUDIO.fadeOutSeconds * fps;
   return (
-    <AbsoluteFill style={{ background: "#07070A", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <Kit.Provider value={THEME}>
+    <BrandColours.Provider value>
+    <AbsoluteFill className="kit" style={{ background: THEME.bg, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <Background />
       {SCENES.map((s, i) => {
         const len = Math.round(s.seconds * fps);
@@ -70,10 +80,10 @@ export const PitCrewDemo: React.FC<DemoProps> = ({ voiceover, music }) => {
             <SceneLength.Provider value={len}>
             <Fade first={i === 0} last={i === SCENES.length - 1}>
               <Body />
-              {s.id !== "end" && s.id !== "hook" && <TopShade />}
-              {s.step && <StepLabel step={s.step} label={s.label} />}
-              {s.id !== "end" && <CornerLogo />}
-              <Captions scene={s} />
+              {s.id !== "end" && s.id !== "hook" && <TopShade below={SAFE_TOP + 190} />}
+              {s.step && <StepLabel step={s.step} label={`${s.step} · ${s.label}`} top={SAFE_TOP + 2.5} />}
+              {s.id !== "end" && s.id !== "hook" && <CornerLogo top={SAFE_TOP} />}
+              <Captions scene={s} bottom={CAPTIONS_BOTTOM} />
             </Fade>
             </SceneLength.Provider>
           </Sequence>
@@ -93,7 +103,7 @@ export const PitCrewDemo: React.FC<DemoProps> = ({ voiceover, music }) => {
           }}
         />
       )}
-      {SFX.map((x, i) => {
+      {SFX.filter((x) => x.only !== "story").map((x, i) => {
         const at = Math.max(0, Math.round((sceneStart(x.scene) + x.at) * fps));
         return (
           <Sequence key={i} from={at} durationInFrames={Math.max(1, durationInFrames - at)} name={"sfx " + x.file} layout="none">
@@ -103,5 +113,7 @@ export const PitCrewDemo: React.FC<DemoProps> = ({ voiceover, music }) => {
       })}
       {voiceover && <Html5Audio src={staticFile(voiceover)} />}
     </AbsoluteFill>
+    </BrandColours.Provider>
+    </Kit.Provider>
   );
 };

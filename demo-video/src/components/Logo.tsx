@@ -1,5 +1,6 @@
 // The Pit Crew logo (three rising slanted bars on a red tile), same drawing as the app's sidebar and docs/logo.svg.
 import React, { useId } from "react";
+import { useKit } from "../kit";
 
 export const LogoMark: React.FC<{ size: number }> = ({ size }) => {
   const id = useId().replace(/:/g, "");
@@ -22,7 +23,11 @@ export const LogoMark: React.FC<{ size: number }> = ({ size }) => {
   );
 };
 
-export const Wordmark: React.FC<{ size: number }> = ({ size }) => (
+export const Wordmark: React.FC<{ size: number }> = ({ size }) => {
+  const kit = useKit();
+  // the kit: "PIT CREW", Unbounded 700, +0.5 px at 40 px, all in the text colour
+  if (kit) return <span style={{ font: `700 ${size}px/1 Unbounded, sans-serif`, letterSpacing: `${(size / 40) * 0.5}px`, color: kit.ink, whiteSpace: "nowrap" }}>PIT CREW</span>;
+  return (
   <span
     style={{
       font: `700 ${size}px/1 Unbounded, sans-serif`,
@@ -36,7 +41,8 @@ export const Wordmark: React.FC<{ size: number }> = ({ size }) => (
   >
     Pit<span style={{ color: "#FF5470" }}>Crew</span>
   </span>
-);
+  );
+};
 
 export const Logo: React.FC<{ size?: number }> = ({ size = 56 }) => (
   <div style={{ display: "flex", alignItems: "center", gap: size * 0.32 }}>

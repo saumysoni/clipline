@@ -1,30 +1,29 @@
 # Pit Crew demo: voiceover script (60 s)
 
-The recorded script, with each scene's time in the video.
+What the video says now, with each scene's time (from `src/demo-timings.json`; your voice is 4 % faster).
 
 | Time | Scene | Say |
 |---|---|---|
-| 0:00 – 0:03.4 | 00 Hook | **One video can fill a week of Shorts.** |
-| 0:03.4 – 0:10.2 | 01 Upload | **Just drop in your full video, and Pit Crew listens to every word to find the moments worth clipping.** |
-| 0:10.2 – 0:18.8 | 02 Clips | **You get vertical Shorts already cut and captioned, each with a hook, and you can tweak the hashtags yourself.** |
-| 0:18.8 – 0:27 | 03 Hook check | **Every hook is checked against what you said, so if you never said a number, Pit Crew won't use it.** |
-| 0:27 – 0:36 | 04 Edit | **If you want more control, cut the ums and long pauses in one click, pick a caption style and reframe the shot.** |
-| 0:36 – 0:45.2 | 05 Publish | **Upload the full video with title ideas, chapters, tags and a thumbnail, and schedule your Shorts to go out one a day.** |
-| 0:45.2 – 0:52.6 | 06 Results | **Then you can see how each clip did in its first week, with YouTube and Instagram side by side.** |
-| 0:52.6 – 1:00 | End card | **That's Pit Crew. Join the beta, and Game Mode is coming soon.** |
+| 0:00 – 0:14.1 | 00 Opening (`public/Starting 2.m4a`) | **Hey, ever wondered where all the Shorts and Reels you scroll come from? Most started as one long video that someone cut up by hand: finding the good bits, cropping, captioning, posting. Hours of work. We built Pit Crew to do it for them.** |
+| 0:14.1 – 0:21 | 01 Upload | **Just drop in your full video, and Pit Crew listens to every word to find the moments worth clipping.** |
+| 0:21 – 26.3 | 02 Clips | **You get vertical Shorts already cut and captioned, each with a hook.** |
+| 0:26.3 – 0:34.1 | 03 Hook check | **Every hook is checked against what you said, so if you never said a number, Pit Crew won't use it.** |
+| 0:34.1 – 0:39.9 | 04 Edit | **Cut the ums and long pauses in one click, pick a caption style and reframe the shot.** |
+| 0:39.9 – 0:48 | 05 Publish | **Upload the full video with title ideas, chapters, tags and a thumbnail, and schedule your Shorts to go out one a day.** |
+| 0:48 – 0:54 | 06 Results | **Then you can see how each clip did in its first week, with YouTube and Instagram side by side.** |
+| 0:54 – 0:59.8 | End card | **That's Pit Crew. Join the beta, and Game Mode is coming soon.** |
 
-The scene lengths in `src/script.ts` were set from the recorded take (`public/voiceover_new.m4a` up to "That's Pit Crew.", then `public/EndingPart.m4a` from 55.3 s, joined into
-`public/voiceover_with_ending.m4a` with the ending's level matched): each scene starts
-just before its sentence, and each caption line has an `at` for when it's said. `public/voiceover-normalized.m4a` is
-that take cleaned up and made louder (-13 LUFS) by `bash scripts/voice.sh public/voiceover_with_ending.m4a`; it's the one the video uses, so run that
-again after recording again.
+"…and you can tweak the hashtags yourself" and "If you want more control," are cut out of the old take (to stay
+under a minute). The video plays `public/voiceover-demo.m4a`, made by `scripts/make-demo-voice.py` from
+`public/Starting 2.m4a` + `public/voiceover_with_ending.m4a` (the old take from "Just drop in…": `voiceover_new.m4a` up
+to "That's Pit Crew.", then `EndingPart.m4a`). It also times the captions, and `src/script.ts` lays the scenes out on
+them, so after recording again: run it, then `npm run render`.
 
 ## Recording
 
-- Start talking right at 0:00 (trim any silence before the first word), and keep the whole take under 60 seconds.
+- Record on the same phone and app as before and send the original file (AirDrop / Save to Files), not through a chat
+  app: those shrink it to 16 kHz and it sounds muffled next to the rest.
 - Easiest: play the video in Remotion Studio (`npm run studio`) with the sound off and read along with it.
-- Save it as `demo-video/public/voiceover.mp4` (or .mp3 / .m4a / .wav). Only its sound is used. It's picked up
-  automatically the next time you open Studio or render.
-- If a scene needs more or less time for your read, change its `seconds` in `src/script.ts` (keep the total at 60).
-- To have the on-screen captions match your words exactly, paste your lines into `captions` in `src/script.ts`
-  (one highlighted word each), or give a line `at` (seconds into its scene) to start it with your voice.
+- A new opening: save it as `public/Starting 2.m4a` (or pass its path to `make-demo-voice.py`). The captions for it are
+  the first scene's `captions` in `src/script.ts`: change them to your words (one highlight each); the script finds each
+  line in your take by its first few words.

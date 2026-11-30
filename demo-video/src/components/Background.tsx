@@ -2,9 +2,13 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ACCENT } from "../script";
+import { useKit } from "../kit";
 
 export const Background: React.FC = () => {
   const f = useCurrentFrame();
+  const kit = useKit();
+  // the kit's background: its colour with the red glow, never moved or recoloured
+  if (kit) return <AbsoluteFill style={{ background: kit.background }} />;
   const drift = Math.sin(f / 90) * 60;
   return (
     <AbsoluteFill style={{ background: "#07070A" }}>

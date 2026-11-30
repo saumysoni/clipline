@@ -9,3 +9,25 @@
 .pc-app .app { min-height: 0; }
 .pc-app input, .pc-app textarea, .pc-app select { caret-color: transparent; }
 .ms.fill { font-variation-settings: "FILL" 1; }
+
+/* Stories in the brand kit's colours (src/kit.ts): the app inside the device uses only red, black, beige and white. */
+.kit .pc-app {
+  --primary:#E5002B; --primary-hover:#E5002B; --primary-ink:#FFFFFF; --primary-soft:rgba(229,0,43,.14); --primary-text:#E5002B;
+  --primary-glow:rgba(229,0,43,.45); --grad-red:#E5002B; --glow:0 0 0 1px rgba(229,0,43,.35);
+  --cap:#E5002B; --cap-ink:#FFFFFF; --cap-line:#E5002B; --cap-soft:rgba(229,0,43,.14);
+  --bad:#E5002B; --bad-soft:rgba(229,0,43,.12); --warn:#E5002B;
+  --c-yt:#E5002B;
+}
+.kit .pc-app[data-theme="dark"] {
+  --bg:#111011; --bg-2:#111011; --panel:#1F1E1F; --raised:#1F1E1F; --field:#111011; --glass:rgba(31,30,31,.9);
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --ink:#FFFFFF; --muted:#A5A4A5; --faint:#A5A4A5; --good:#FFFFFF; --good-soft:rgba(255,255,255,.1); --c-ig:#FFFFFF;
+  --grid:rgba(255,255,255,.03);
+}
+.kit .pc-app[data-theme="light"] {
+  --bg:#EDE8DF; --bg-2:#EDE8DF; --panel:#FFFFFF; --raised:#FFFFFF; --field:#FFFFFF; --glass:rgba(255,255,255,.9);
+  --line:rgba(17,16,17,.08); --line-2:rgba(17,16,17,.14);
+  --ink:#111011; --muted:#65625F; --faint:#65625F; --good:#111011; --good-soft:rgba(17,16,17,.08); --c-ig:#111011;
+  --grid:rgba(17,16,17,.04);
+}
+.kit .pc-app .acct .yt { color: #E5002B !important; }

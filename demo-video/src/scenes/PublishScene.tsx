@@ -1,6 +1,7 @@
 // 04 Publish: the long video's upload page (title ideas, chapters, tags, thumbnail, Upload), then its Shorts lined up
 // one a day.
 import React from "react";
+import { useAccent, useKit } from "../kit";
 import { AbsoluteFill } from "remotion";
 import { Device } from "../components/Device";
 import { Thumb } from "../components/Thumb";
@@ -18,6 +19,8 @@ const DAYS = ["Wed 26", "Thu 27", "Fri 28", "Sat 29", "Sun 30", "Mon 1"];
 
 export const PublishScene: React.FC = () => {
   const { t, fps } = useSceneTime(DESIGN);
+  const kit = useKit();
+  const accent = useAccent(ACCENT);
   const chosen = t >= PICK ? PUBLISH.chosen : 0;
   const glow = lin(t, 3.6, 3.9) * lin(t, 4.9, 5.2, 1, 0);
   const shortsP = sp(t, DONE - 0.1, fps, 0.6);
@@ -59,7 +62,7 @@ export const PublishScene: React.FC = () => {
       {/* the Shorts, scheduled one a day (a graphic, over the page) */}
       {t >= DONE - 0.2 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 860, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: shortsP }}>
-          <div style={{ font: "700 26px 'JetBrains Mono'", letterSpacing: ".06em", textTransform: "uppercase", color: "#fff", background: ACCENT, padding: "10px 18px", borderRadius: 12 }}>
+          <div style={{ font: "700 26px 'JetBrains Mono'", letterSpacing: ".06em", textTransform: "uppercase", color: "#fff", background: accent, padding: "10px 18px", borderRadius: 12 }}>
             6 Shorts · one a day
           </div>
           <div style={{ display: "flex", gap: 14 }}>
@@ -70,7 +73,7 @@ export const PublishScene: React.FC = () => {
                   <div style={{ position: "relative", width: 130, height: 231, borderRadius: 16, overflow: "hidden", boxShadow: "0 20px 40px -14px #000, 0 0 0 2px rgba(255,255,255,.1)" }}>
                     <Thumb scenery={s.scenery} line1={s.line1} line2={s.line2} accentIdx={i} />
                   </div>
-                  <span style={{ font: "700 20px 'JetBrains Mono'", color: "#F3F4F8" }}>{DAYS[i]}</span>
+                  <span style={{ font: "700 20px 'JetBrains Mono'", color: kit ? kit.ink : "#F3F4F8" }}>{DAYS[i]}</span>
                 </div>
               );
             })}

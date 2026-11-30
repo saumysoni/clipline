@@ -7,7 +7,7 @@ import { AbsoluteFill, Html5Audio, interpolate, Sequence, staticFile, useCurrent
 import "../fonts";
 import "../app-css/app.css";
 import "../local.css";
-import { AUDIO, SCENES as DEMO_SCENES, SceneId, SceneScript, SFX } from "../script";
+import { AUDIO, DESIGN_SECONDS, SCENES as DEMO_SCENES, SceneId, SceneScript, SFX_DESIGN as SFX } from "../script";
 import { Background } from "../components/Background";
 import { Captions, CornerLogo, StepLabel, TopShade } from "../components/Chrome";
 import { HookIntro } from "../scenes/HookIntro";
@@ -20,6 +20,9 @@ import { PublishScene } from "../scenes/PublishScene";
 import { ResultsScene } from "../scenes/ResultsScene";
 import { EndCard } from "../scenes/EndCard";
 import { SceneLength, useSceneLength } from "../time";
+import { Kit, THEMES } from "../kit";
+import { BrandColours } from "../components/Thumb";
+import images from "../images/images.json";
 import stories from "./stories.json";
 import timingsFile from "./timings.json";
 
@@ -42,7 +45,7 @@ export const STORY_DAYS = CFG.days;
 // beats: when each of the scene's lines starts (seconds into the scene)
 const BODY: Record<StorySceneId, React.FC<{ beats: number[]; seconds: number }>> = {
   hook: HookIntro, upload: UploadScene, clips: ClipsScene, edit: EditScene, publish: PublishScene, results: ResultsScene,
-  hookCheck: ({ beats, seconds }) => <HookCheckScene cues={hookCues(beats, seconds)} offsetY={110} />,
+  hookCheck: ({ beats, seconds }) => <HookCheckScene cues={hookCues(beats, seconds)} offsetY={140} />,
   editCaptions: ({ beats }) => <EditFocus focus="captions" beats={beats} />,
   editAI: ({ beats }) => <EditFocus focus="ai" beats={beats} />,
   editReframe: ({ beats }) => <EditFocus focus="reframe" beats={beats} />,
@@ -108,7 +111,8 @@ const Fade: React.FC<{ children: React.ReactNode; first: boolean; last: boolean 
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
-const demoSeconds = (id: StorySceneId) => DEMO_SCENES.find((s) => s.id === id)?.seconds ?? 1;
+// the demo's scene lengths its sound effects were placed on
+const demoSeconds = (id: StorySceneId) => (DESIGN_SECONDS as Record<string, number>)[id] ?? 1;
 
 export const Story: React.FC<{ day: number }> = ({ day }) => {
   const { fps, durationInFrames } = useVideoConfig();
@@ -117,8 +121,12 @@ export const Story: React.FC<{ day: number }> = ({ day }) => {
   const timing = TIMINGS[String(d.day)];
   const voiceEnd = timing ? timing.lines[timing.lines.length - 1][1] : STORY_SECONDS;
   const fadeFrames = AUDIO.fadeOutSeconds * fps;
+  // the brand kit's look, light or dark like the same day's image (src/images/images.json)
+  const th = THEMES[(images as unknown as { days: { day: number; theme: string }[] }).days.find((x) => x.day === d.day)?.theme ?? "dark"] ?? THEMES.dark;
   return (
-    <AbsoluteFill style={{ background: "#07070A", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <Kit.Provider value={th}>
+    <BrandColours.Provider value>
+    <AbsoluteFill className="kit" style={{ background: th.bg, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <Background />
       {scenes.map((s, i) => {
         const from = Math.round(s.start * fps);
@@ -130,8 +138,8 @@ export const Story: React.FC<{ day: number }> = ({ day }) => {
               <Fade first={i === 0} last={i === scenes.length - 1}>
                 <Body beats={s.beats} seconds={s.seconds} />
                 {s.scene !== "end" && s.scene !== "hook" && <TopShade below={SAFE_TOP + 190} />}
-                {s.scene !== "end" && <StepLabel step={`${d.day}/${DAYS}`} label={d.title} top={SAFE_TOP} />}
-                {s.scene !== "end" && <CornerLogo top={SAFE_TOP - 8} />}
+                {s.scene !== "end" && <StepLabel step={`${d.day}/${DAYS}`} label={d.title} top={SAFE_TOP + 2.5} />}
+                {s.scene !== "end" && <CornerLogo top={SAFE_TOP} />}
                 <Captions scene={s.script} bottom={CAPTIONS_BOTTOM} />
               </Fade>
             </SceneLength.Provider>
@@ -152,7 +160,7 @@ export const Story: React.FC<{ day: number }> = ({ day }) => {
       />
       {/* the demo's sound effects, at the same point of each scene (scaled to this scene's length) */}
       {scenes.flatMap((s) =>
-        [...SFX.filter((x) => x.scene === s.scene && !(x.at < 0 && s.start === 0) && !(s.scene === "hookCheck" && x.at > 0)),
+        [...SFX.filter((x) => x.scene === s.scene && x.only !== "demo" && !(x.at < 0 && s.start === 0) && !(s.scene === "hookCheck" && x.at > 0)),
           // a scene change into a scene the demo doesn't have still gets its swoosh
           ...(s.start > 0 && !DEMO_SCENES.some((d) => d.id === s.scene) ? [{ scene: s.scene as SceneId, at: -0.15, file: "sfx/whoosh-soft.wav", volume: 0.22 }] : []),
           // the hook check on the voice: its sounds with its moments
@@ -170,5 +178,7 @@ export const Story: React.FC<{ day: number }> = ({ day }) => {
         }),
       )}
     </AbsoluteFill>
+    </BrandColours.Provider>
+    </Kit.Provider>
   );
 };

@@ -44,6 +44,15 @@ transitions, call to action, stickers, B-roll, images, music, speed, audio effec
   contact@kifferai.com before launch. Keep its notices, never its name / logo. Check MediaPipe's licence before use.
   New services or stored data go in the privacy policy (26).
 
+## Marketing content (posts, Stories, images, videos)
+
+**Before generating any content for Pit Crew's own channels, read `tests/Pit-Crew-Brand-Kit.pdf` and take every design
+spec from it**: four colours only (red #E5002B, black #111011, beige #EDE8DF, white; no other colours, no gradients on
+cards or text), the red glow, logo / wordmark sizes, type scale (Unbounded 700 / Plus Jakarta Sans / JetBrains Mono),
+one highlight per slide, voice (curly apostrophes, "Shorts & Reels", 🏁 only in the CTA line), formats and safe areas,
+dark / light alternating. If a request and the kit disagree, ask. The marketing project is `demo-video/` (Remotion; its
+`README.md`); the app's own code is never touched for it.
+
 ## Run it
 
 ```bash

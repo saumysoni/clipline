@@ -1,46 +1,33 @@
-// The 7 looks for the daily Story images, one per day so the feed never repeats the same dark look. Each says what its
-// text and accents are; scripts/check-contrast.mjs checks ink / sub / button text against their backgrounds (≥ 4.5:1).
+// The two looks for the daily Story images, exactly as the brand kit (tests/Pit-Crew-Brand-Kit.pdf) sets them: four
+// colours only (red #E5002B, black #111011, beige #EDE8DF, white), the red glow in the background (top-right strong,
+// bottom-left soft), dark and light alternating by day. scripts/check-contrast.mjs checks the text (≥ 4.5:1).
 export type Theme = {
   name: string;
   bg: string; // the page's colour (contrast is checked against it)
-  background: string; // CSS background (gradients, patterns go in `pattern`)
-  ink: string; // headline
-  sub: string; // the line under it, small text
-  hiBg: string; // the highlighted word's marker
+  background: string; // with the brand kit's red glow
+  ink: string; // headline, CTA line
+  sub: string; // lead, footer (62 % of the text colour)
+  hiBg: string; // the highlight block
   hiInk: string;
-  button: string; // the Follow bar
+  button: string;
   buttonInk: string;
-  device: "light" | "dark"; // the app's own look inside the frame
-  pattern: "grain" | "none" | "dots" | "grid" | "checker" | "rays";
+  card: string; // card fill
+  cardBorder: string; // 1 px card border
+  device: "light" | "dark"; // the app's own look inside a frame or card
+  pattern: "none";
 };
 
 export const THEMES: Record<string, Theme> = {
-  cream: {
-    name: "Cream paper", bg: "#F6F1E7", background: "#F6F1E7", ink: "#14110F", sub: "#5B524A",
-    hiBg: "#E8002D", hiInk: "#FFFFFF", button: "#14110F", buttonInk: "#FFFFFF", device: "light", pattern: "grain",
+  light: {
+    name: "Light", bg: "#EDE8DF",
+    background: "radial-gradient(ellipse 110% 60% at 85% -5%, rgba(229,0,43,0.16) 0%, rgba(237,232,223,0) 65%), radial-gradient(ellipse 80% 50% at -10% 110%, rgba(229,0,43,0.10) 0%, rgba(237,232,223,0) 60%), #EDE8DF",
+    ink: "#111011", sub: "#65625F", hiBg: "#E5002B", hiInk: "#FFFFFF", button: "#111011", buttonInk: "#FFFFFF",
+    card: "#FFFFFF", cardBorder: "rgba(17,16,17,.14)", device: "light", pattern: "none",
   },
-  yellow: {
-    name: "Pit-lane yellow", bg: "#FFD60A", background: "#FFD60A", ink: "#141100", sub: "#3D3400",
-    hiBg: "#141100", hiInk: "#FFD60A", button: "#141100", buttonInk: "#FFD60A", device: "light", pattern: "rays",
-  },
-  red: {
-    name: "Race red", bg: "#D90029", background: "linear-gradient(160deg,#FF2D55 0%,#E8002D 45%,#B80024 100%)", ink: "#FFFFFF",
-    sub: "#FFFFFF", hiBg: "#FFFFFF", hiInk: "#C00026", button: "#FFFFFF", buttonInk: "#C00026", device: "dark", pattern: "dots",
-  },
-  mint: {
-    name: "Mint", bg: "#DDF7EC", background: "#DDF7EC", ink: "#0B3D35", sub: "#2F5D55",
-    hiBg: "#0B4F45", hiInk: "#DDF7EC", button: "#0B4F45", buttonInk: "#FFFFFF", device: "light", pattern: "dots",
-  },
-  blueprint: {
-    name: "Blueprint", bg: "#0E2A5C", background: "#0E2A5C", ink: "#FFFFFF", sub: "#C9D8F5",
-    hiBg: "#FFD60A", hiInk: "#0E2A5C", button: "#FFFFFF", buttonInk: "#0E2A5C", device: "light", pattern: "grid",
-  },
-  sunset: {
-    name: "Sunset", bg: "#E0457A", background: "linear-gradient(165deg,#FF9F45 0%,#FF6B5E 45%,#E0457A 100%)", ink: "#1A0810",
-    sub: "#1A0810", hiBg: "#1A0810", hiInk: "#FFFFFF", button: "#1A0810", buttonInk: "#FFFFFF", device: "light", pattern: "none",
-  },
-  checker: {
-    name: "Chequered flag", bg: "#FAFAF7", background: "#FAFAF7", ink: "#111111", sub: "#4A4A4A",
-    hiBg: "#E8002D", hiInk: "#FFFFFF", button: "#E8002D", buttonInk: "#FFFFFF", device: "light", pattern: "checker",
+  dark: {
+    name: "Dark", bg: "#111011",
+    background: "radial-gradient(ellipse 110% 60% at 85% -5%, #C3102E 0%, #6E0618 35%, rgba(17,16,17,0) 70%), radial-gradient(ellipse 80% 50% at -10% 110%, rgba(160,8,32,0.45) 0%, rgba(17,16,17,0) 60%), #111011",
+    ink: "#FFFFFF", sub: "#A5A4A5", hiBg: "#E5002B", hiInk: "#FFFFFF", button: "#E5002B", buttonInk: "#FFFFFF",
+    card: "#1F1E1F", cardBorder: "rgba(255,255,255,.14)", device: "dark", pattern: "none",
   },
 };

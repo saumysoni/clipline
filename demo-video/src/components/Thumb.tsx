@@ -1,7 +1,11 @@
 // A drawn stand-in for a Short's thumbnail or frame (no photos): sky, mountains, a glow and the two-line headline
 // in the style of the app's "Frame" look. Scales to whatever box it's in (an SVG).
-import React, { useId } from "react";
+import React, { createContext, useContext, useId } from "react";
 import { SCENERY, Scenery } from "../sampleData";
+
+// Inside the brand-kit images (src/images/), thumbnails are drawn in the brand's colours only: black, red, white.
+export const BrandColours = createContext(false);
+const BRAND_SCENE: Scenery = { sky: ["#111011", "#3a0a14", "#8a0a22"], ground: "#1F1E1F", glow: "#E5002B" };
 
 const ACCENTS = ["#FFD60A", "#5CFFC4", "#FF5470", "#8FD3FF", "#FFB454", "#C6A8FF"];
 
@@ -19,9 +23,10 @@ type Props = {
 
 export const Thumb: React.FC<Props> = ({ scenery, line1, line2, wide, accentIdx = 0, duotone, caption, captionHi, t = 0 }) => {
   const id = useId().replace(/:/g, "");
-  const s: Scenery = SCENERY[scenery];
+  const brand = useContext(BrandColours);
+  const s: Scenery = brand ? BRAND_SCENE : SCENERY[scenery];
   const W = wide ? 160 : 90, H = wide ? 90 : 160;
-  const accent = ACCENTS[accentIdx % ACCENTS.length];
+  const accent = brand ? (accentIdx % 2 ? "#FFFFFF" : "#E5002B") : ACCENTS[accentIdx % ACCENTS.length];
   const g = H * 0.62; // horizon
   const peaks = wide
     ? `0,${g} 18,${g - 18} 34,${g - 6} 58,${g - 30} 80,${g - 10} 104,${g - 24} 130,${g - 4} 160,${g - 16} 160,${H} 0,${H}`
@@ -68,7 +73,7 @@ export const Thumb: React.FC<Props> = ({ scenery, line1, line2, wide, accentIdx 
       {caption ? (
         <text x={W / 2} y={H * 0.72} textAnchor="middle" fontFamily="Montserrat, Unbounded, sans-serif" fontWeight={800} fontSize={wide ? 8 : 7.4} letterSpacing=".02em" stroke="#000" strokeWidth=".9" paintOrder="stroke">
           {caption.split(" ").map((w, i) => (
-            <tspan key={i} fill={w.replace(/[^\w$,]/g, "").toLowerCase() === (captionHi || "").toLowerCase() ? "#FFD60A" : "#fff"}>{(i ? " " : "") + w.toUpperCase()}</tspan>
+            <tspan key={i} fill={w.replace(/[^\w$,]/g, "").toLowerCase() === (captionHi || "").toLowerCase() ? (brand ? "#E5002B" : "#FFD60A") : "#fff"}>{(i ? " " : "") + w.toUpperCase()}</tspan>
           ))}
         </text>
       ) : (

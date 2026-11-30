@@ -1,5 +1,6 @@
 // 00 Hook: one long video splits into a fan of vertical Shorts.
 import React from "react";
+import { useAccent } from "../kit";
 import { AbsoluteFill } from "remotion";
 import { Thumb } from "../components/Thumb";
 import { SHORTS, VLOG } from "../sampleData";
@@ -10,6 +11,7 @@ const DESIGN = 3;
 
 export const HookIntro: React.FC = () => {
   const { t, fps } = useSceneTime(DESIGN);
+  const accent = useAccent(ACCENT);
   const inP = sp(t, 0, fps, 0.6);
   const split = sp(t, 0.95, fps, 0.8);
   const W = 880, H = 495;
@@ -25,7 +27,7 @@ export const HookIntro: React.FC = () => {
       >
         <Thumb scenery="aurora" wide line1="48 HOURS" line2="ICELAND" t={t} />
         <div style={{ position: "absolute", left: 24, right: 24, bottom: 22, height: 8, borderRadius: 8, background: "rgba(255,255,255,.25)" }}>
-          <div style={{ width: `${mix(4, 100, Math.min(1, t / 1))}%`, height: "100%", borderRadius: 8, background: ACCENT }} />
+          <div style={{ width: `${mix(4, 100, Math.min(1, t / 1))}%`, height: "100%", borderRadius: 8, background: accent }} />
         </div>
         <div style={{ position: "absolute", right: 24, top: 22, font: "700 30px 'JetBrains Mono'", color: "#fff", background: "rgba(0,0,0,.6)", padding: "6px 12px", borderRadius: 10 }}>
           {VLOG.length}

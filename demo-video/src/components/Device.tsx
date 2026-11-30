@@ -5,6 +5,7 @@
 // { at: "name" }. They're measured from the real layout on every frame, so a shot follows the element even if the
 // layout changes. Coordinates without a name (x, y) are the screen's own pixels (laptop 1440×900, phone 390×844).
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { useKit } from "../kit";
 import { mix, sp } from "../time";
 
 export type Box = { x: number; y: number; w: number; h: number };
@@ -45,7 +46,9 @@ type Props = {
   children: React.ReactNode | ((a: Anchors) => React.ReactNode);
 };
 
-export const Device: React.FC<Props> = ({ kind, t, fps, shots = [{ t: 0, z: 1 }], cursor, cursorHideAt, enterAt = 0, stageY = 880, stageX = 540, appClass, theme = "dark", children }) => {
+export const Device: React.FC<Props> = ({ kind, t, fps, shots = [{ t: 0, z: 1 }], cursor, cursorHideAt, enterAt = 0, stageY = 880, stageX = 540, appClass, theme: themeProp, children }) => {
+  const kit = useKit();
+  const theme = themeProp ?? kit?.device ?? "dark"; // a Story in the kit: its day's light or dark
   const g = GEOM[kind];
   const screenRef = useRef<HTMLDivElement>(null);
   const [anchors, setAnchors] = useState<Anchors>({});

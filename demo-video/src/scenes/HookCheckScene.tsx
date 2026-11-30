@@ -9,6 +9,10 @@ import { Ms, Shell } from "../screens/Shell";
 import { HOOK_CHECK, SHORTS } from "../sampleData";
 import { ACCENT } from "../script";
 import { eased, lin, pop, sp, useSceneTime } from "../time";
+import { RED, useKit } from "../kit";
+
+// a #RRGGBB colour at some opacity
+const alpha = (hex: string, a: number) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 
 export const HOOK_CHECK_DESIGN = 10;
 const DESIGN = HOOK_CHECK_DESIGN;
@@ -16,10 +20,14 @@ const DESIGN = HOOK_CHECK_DESIGN;
 export type HookCues = { scanA: number; scanB: number; bad: number; gone: number; good: number };
 const DEFAULT_CUES: HookCues = { scanA: 1.8, scanB: 3.2, bad: 3.3, gone: 4.7, good: 5.5 };
 
-const Num: React.FC<{ n: string; tone: "bad" | "good" | null; p: number }> = ({ n, tone, p }) => (
+const Num: React.FC<{ n: string; tone: "bad" | "good" | null; p: number }> = ({ n, tone, p }) => {
+  const kit = useKit(); // the kit: the made-up number in red, the true one in the text colour
+  const bad = kit ? alpha(RED, 0.18 * p) : `rgba(255,107,107,${0.28 * p})`;
+  const good = kit ? alpha(kit.device === "light" ? "#111011" : "#FFFFFF", 0.12 * p) : `rgba(52,211,153,${0.25 * p})`;
+  return (
   <span
     style={{
-      background: tone === "bad" ? `rgba(255,107,107,${0.28 * p})` : tone === "good" ? `rgba(52,211,153,${0.25 * p})` : "transparent",
+      background: tone === "bad" ? bad : tone === "good" ? good : "transparent",
       color: tone === "bad" ? "var(--bad)" : tone === "good" ? "var(--good)" : "inherit",
       textDecoration: tone === "bad" && p > 0.6 ? "line-through" : "none",
       borderRadius: 5,
@@ -28,7 +36,8 @@ const Num: React.FC<{ n: string; tone: "bad" | "good" | null; p: number }> = ({ 
   >
     {n}
   </span>
-);
+  );
+};
 
 const Tag: React.FC<{ tone: "bad" | "good"; icon: string; text: string; p: number }> = ({ tone, icon, text, p }) => (
   <span
@@ -56,6 +65,10 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
   const chosenGood = t >= PICK + 0.6;
   const bubbleP = sp(t, 0.5, fps, 0.7);
   const scanning = t >= SCAN_A - 0.3 && t < GOOD + 0.6;
+  const kit = useKit();
+  const accent = kit ? RED : ACCENT;
+  const badLine = (a: number) => (kit ? alpha(RED, a) : `rgba(255,107,107,${a})`);
+  const goodLine = (a: number) => (kit ? alpha(kit.device === "light" ? "#111011" : "#FFFFFF", a) : `rgba(52,211,153,${a})`);
 
   const opts = [
     { id: "c", key: "curiosity", text: s.hooks.curiosity, checked: false },
@@ -69,7 +82,7 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
       style: {
         maxHeight: 90 * (1 - goneP), opacity: 1 - goneP, overflow: "hidden",
         marginBottom: -6 * goneP,
-        outline: t >= BAD ? `2px solid rgba(255,107,107,${badP})` : "none", borderRadius: 9,
+        outline: t >= BAD ? `2px solid ${badLine(badP)}` : "none", borderRadius: 9,
       } as React.CSSProperties,
     },
     {
@@ -79,7 +92,7 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
       checked: chosenGood,
       text: <><Num n={HOOK_CHECK.goodNumber} tone={t >= GOOD ? "good" : null} p={goodP} /> for 48 hours. Worth it?</>,
       extra: t >= GOOD ? <Tag tone="good" icon="check" text={"Said at " + HOOK_CHECK.saidAt} p={goodP} /> : null,
-      style: { outline: t >= GOOD ? `2px solid rgba(52,211,153,${goodP})` : "none", borderRadius: 9 } as React.CSSProperties,
+      style: { outline: t >= GOOD ? `2px solid ${goodLine(goodP)}` : "none", borderRadius: 9 } as React.CSSProperties,
     },
   ];
 
@@ -129,7 +142,7 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
                 <div
                   style={{
                     position: "absolute", left: box.x + 4, width: box.w - 8, top: box.y + 50 + scan * 150, height: 28,
-                    background: `linear-gradient(180deg, transparent, ${ACCENT}55, transparent)`, opacity: Math.sin(Math.PI * scan),
+                    background: `linear-gradient(180deg, transparent, ${accent}55, transparent)`, opacity: Math.sin(Math.PI * scan),
                     pointerEvents: "none", zIndex: 40,
                   }}
                 />
@@ -152,21 +165,24 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
       <div
         style={{
           position: "absolute", left: 80, right: 80, top: 240 + offsetY, padding: "26px 30px", borderRadius: 26,
-          background: "rgba(17,17,23,.94)", border: "1px solid rgba(255,255,255,.14)", boxShadow: "0 40px 80px -20px #000",
+          background: kit ? kit.card : "rgba(17,17,23,.94)", border: `1px solid ${kit ? kit.cardBorder : "rgba(255,255,255,.14)"}`,
+          boxShadow: kit ? "none" : "0 40px 80px -20px #000",
           opacity: bubbleP, transform: `translateY(${(1 - bubbleP) * -30}px)`, zIndex: 20,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, font: "700 22px 'JetBrains Mono'", letterSpacing: ".08em", textTransform: "uppercase", color: "#A3A6B8", marginBottom: 12 }}>
-          <span className="ms" style={{ fontFamily: "Material Symbols Outlined", fontSize: 30, color: "#FFD60A" }}>record_voice_over</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, font: "700 22px 'JetBrains Mono'", letterSpacing: ".08em", textTransform: "uppercase", color: kit ? kit.sub : "#A3A6B8", marginBottom: 12 }}>
+          <span className="ms" style={{ fontFamily: "Material Symbols Outlined", fontSize: 30, color: kit ? RED : "#FFD60A" }}>record_voice_over</span>
           What you said
-          <span style={{ marginLeft: "auto", color: "#F3F4F8" }}>{HOOK_CHECK.saidAt}</span>
+          <span style={{ marginLeft: "auto", color: kit ? kit.ink : "#F3F4F8" }}>{HOOK_CHECK.saidAt}</span>
         </div>
-        <div style={{ font: "600 38px/1.35 'Plus Jakarta Sans'", color: "#F3F4F8" }}>
+        <div style={{ font: "600 38px/1.35 'Plus Jakarta Sans'", color: kit ? kit.ink : "#F3F4F8" }}>
           {HOOK_CHECK.said[0]}{" "}
           <span
             style={{
-              color: t >= GOOD ? "#34D399" : "#fff",
-              background: t >= GOOD ? `rgba(52,211,153,${0.22 * Math.min(1, goodP)})` : "rgba(255,255,255,.08)",
+              color: kit ? (t >= GOOD ? "#FFFFFF" : kit.ink) : t >= GOOD ? "#34D399" : "#fff",
+              background: kit
+                ? (t >= GOOD ? alpha(RED, Math.min(1, goodP)) : goodLine(0.08))
+                : t >= GOOD ? `rgba(52,211,153,${0.22 * Math.min(1, goodP)})` : "rgba(255,255,255,.08)",
               padding: "0 8px", borderRadius: 8, fontWeight: 800,
             }}
           >
@@ -184,7 +200,7 @@ export const HookCheckScene: React.FC<{ cues?: HookCues; offsetY?: number }> = (
             opacity: lin(t, SCAN_A - 0.3, SCAN_A) * lin(t, GOOD + 0.3, GOOD + 0.6, 1, 0),
           }}
         >
-          <div style={{ font: "700 26px 'JetBrains Mono'", letterSpacing: ".06em", textTransform: "uppercase", color: "#fff", background: ACCENT, padding: "12px 20px", borderRadius: 14, boxShadow: `0 16px 40px -10px ${ACCENT}` }}>
+          <div style={{ font: "700 26px 'JetBrains Mono'", letterSpacing: ".06em", textTransform: "uppercase", color: "#fff", background: accent, padding: "12px 20px", borderRadius: 14, boxShadow: kit ? "none" : `0 16px 40px -10px ${ACCENT}` }}>
             {t < BAD ? "Checking every number…" : t < GOOD ? "$5,000? Never said. Dropped." : "$2,000? Said at " + HOOK_CHECK.saidAt}
           </div>
         </div>

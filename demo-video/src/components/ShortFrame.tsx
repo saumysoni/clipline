@@ -2,9 +2,9 @@
 // preset's look ("bold" = the default Bold yellow, "pop" = the Pop preset: bigger, green spoken word that grows,
 // "clean" = the Clean preset: sentence case, lighter) and optional on-screen text. pan / zoom move the Fill frame
 // (Reframe: Follow the speaker, Auto layout, a drag).
-import React from "react";
+import React, { useContext } from "react";
 import { SCENERY } from "../sampleData";
-import { Thumb } from "./Thumb";
+import { BrandColours, Thumb } from "./Thumb";
 
 type Props = {
   scenery: keyof typeof SCENERY;
@@ -21,6 +21,7 @@ type Props = {
 
 export const ShortFrame: React.FC<Props> = ({ scenery, t, words, hi, look = "bold", split = 0, text, scale = 1, pan = 0, zoom = 1 }) => {
   const pop = look === "pop";
+  const brand = useContext(BrandColours);
   const clean = look === "clean";
   const base = (pop ? 26 : clean ? 19 : 21) * scale;
   return (
@@ -49,8 +50,8 @@ export const ShortFrame: React.FC<Props> = ({ scenery, t, words, hi, look = "bol
             <span
               key={i}
               style={{
-                display: "inline-block", margin: `0 ${base * 0.14}px`,
-                color: on ? (pop ? "#3DDC84" : "#FFD60A") : "#fff",
+                display: "inline-block", margin: `0 ${base * (pop ? 0.26 : 0.14)}px`,
+                color: on ? (brand ? "#E5002B" : pop ? "#3DDC84" : "#FFD60A") : "#fff",
                 transform: on && pop ? "scale(1.22)" : "none",
                 WebkitTextStroke: `${(pop ? 2.4 : clean ? 0.6 : 1.8) * scale}px #000`, paintOrder: "stroke fill",
                 textShadow: `0 ${3 * scale}px ${6 * scale}px rgba(0,0,0,.6)`,
@@ -65,7 +66,7 @@ export const ShortFrame: React.FC<Props> = ({ scenery, t, words, hi, look = "bol
         <div
           style={{
             position: "absolute", left: "50%", top: "14%", transform: `translate(-50%,0) scale(${text.p})`, opacity: Math.min(1, text.p),
-            font: `800 ${24 * scale}px/1 Unbounded, sans-serif`, color: "#1A1500", background: "#FFD60A",
+            font: `800 ${24 * scale}px/1 Unbounded, sans-serif`, color: brand ? "#FFFFFF" : "#1A1500", background: brand ? "#E5002B" : "#FFD60A",
             padding: `${8 * scale}px ${12 * scale}px`, borderRadius: 8 * scale, whiteSpace: "nowrap",
           }}
         >

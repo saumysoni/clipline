@@ -2,7 +2,8 @@
 // (ED_TOOLS), the player and timeline, and the tool panel: AI Edit (js/ai-edit.js), Captions presets
 // (js/captions.js, pipeline/captions.py PRESETS) and Reframe layouts (js/reframe.js). The timeline's video row is
 // Twick's in the app (editor-app/); here it's drawn.
-import React from "react";
+import React, { useContext } from "react";
+import { BrandColours } from "../components/Thumb";
 import { ShortFrame } from "../components/ShortFrame";
 import { Ms } from "./Shell";
 
@@ -57,6 +58,9 @@ export const EditorPage: React.FC<{
   state: string;
   ring: number | null;
 }> = ({ t, tool, cut, cutPause, cutWord = 0, trimEnd = 0, capEdit = null, rfOn = "", pan = 0, zoom = 1, capScale = 1, capFirst = "SO THE WHOLE TRIP", look, split, layout, words, changes, state, ring }) => {
+  const brand = useContext(BrandColours); // a Story in the brand kit: red for every highlight, no blue film
+  const hiOf = (c: string) => (brand && c !== "#FFFFFF" ? "#E5002B" : c);
+  const film = brand ? ["#3a0a14", "#111011"] : ["#1c4f73", "#07131f"];
   const cutOn = cut > 0.5;
   const pauseCut = cutPause ?? cut;
   const pauseOn = pauseCut > 0.5;
@@ -103,7 +107,7 @@ export const EditorPage: React.FC<{
           </nav>
           <div className="ed-stage">
             <div className="ed-media" data-a="player">
-              <span className="ed-blur" style={{ background: "radial-gradient(circle at 50% 40%, #1c4f73, #07131f 70%)" }} />
+              <span className="ed-blur" style={{ background: `radial-gradient(circle at 50% 40%, ${film[0]}, ${film[1]} 70%)` }} />
               <div style={{ position: "absolute", top: 14, bottom: 14, left: "50%", aspectRatio: "9 / 16", transform: "translateX(-50%)", borderRadius: 14, overflow: "hidden", boxShadow: "0 20px 50px -10px #000" }}>
                 <ShortFrame scenery="lagoon" t={t} words={words[0]} hi={words[1]} look={look} split={split} pan={pan} zoom={zoom} scale={capScale} />
               </div>
@@ -130,7 +134,7 @@ export const EditorPage: React.FC<{
                         key={i}
                         style={{
                           position: "absolute", left: `calc(${left * 100}% + 1px)`, width: `calc(${w * 100}% - 2px)`, top: 0, bottom: 0, borderRadius: 7,
-                          background: c && gone(c) > 0 ? "var(--primary-soft)" : "repeating-linear-gradient(90deg,#1c4f73 0 36px,#0d2233 36px 38px)",
+                          background: c && gone(c) > 0 ? "var(--primary-soft)" : `repeating-linear-gradient(90deg,${film[0]} 0 36px,${film[1]} 36px 38px)`,
                           border: c && gone(c) > 0 ? "1px solid var(--primary-text)" : "1px solid rgba(255,255,255,.18)",
                         }}
                         data-a={i === parts.length - 1 ? "vend" : undefined}
@@ -192,7 +196,7 @@ export const EditorPage: React.FC<{
                   {PRESETS.map(([id, name, col, hiCol, up]) => (
                     <button key={id} type="button" className="cp-pre" aria-pressed={id === look} data-a={"pre-" + id}>
                       <span className="cp-pre-s" style={{ color: col, textShadow: "0 0 2px #000", fontFamily: id === "pop" ? "Unbounded" : id === "cinema" ? "'JetBrains Mono'" : undefined }}>
-                        {up ? "THE " : "the "}<i style={{ color: hiCol }}>{up ? "BEST" : "best"}</i>{up ? " VIEW" : " view"}
+                        {up ? "THE " : "the "}<i style={{ color: hiOf(hiCol) }}>{up ? "BEST" : "best"}</i>{up ? " VIEW" : " view"}
                       </span>
                       <b>{name}</b>
                     </button>
@@ -206,7 +210,7 @@ export const EditorPage: React.FC<{
                     <output>{Math.round((look === "pop" ? 104 : look === "clean" ? 70 : 92) * capScale)}</output></span></div>
                 <div className="cp-row"><span className="cp-lab">Colours</span>
                   <div className="cp-cols">
-                    {[["#FFFFFF", "Text"], [look === "pop" ? "#3DDC84" : "#FFD60A", "Highlight"], ["#000000", "Outline"]].map(([c, l]) => (
+                    {[["#FFFFFF", "Text"], [hiOf(look === "pop" ? "#3DDC84" : "#FFD60A"), "Highlight"], ["#000000", "Outline"]].map(([c, l]) => (
                       <label key={l} className="cp-col"><input type="color" value={c.toLowerCase()} readOnly /><span>{l}</span></label>
                     ))}
                   </div></div>
